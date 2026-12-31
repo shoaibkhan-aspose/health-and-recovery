@@ -37,10 +37,12 @@ State 11 Dec: five blogs on Ceph (groupdocs.cloud repointed 10–11 Dec), blog.g
 - **Decided 31 Dec (Shoaib Khan): sentence fix for Georgian, later.** 165 blog.aspose.cloud translations (mostly ka,
   then th, he) hold words of another script in the text; 12 of them written after 27 Nov (all ka), so the agent
   still makes it.
-- **Translation agent, open fixes (31 Dec, none started; agent repo needs its own commit email set first):**
-  (1) url always ends with `/` (decided 12 Dec, `update_url_with_language`); (2) headings left in English: still
-  happening, 107 in 362 files 16–29 Dec (handoff 1 Dec); (3) new: no guard for words of another script, 12 Georgian
-  files since 28 Nov: check each chunk with the target language's script, retry, else leave the language unwritten.
+- **Translation agent fixes (31 Dec; repo-local commit email set 31 Dec):**
+  (1) url always ends with `/` (decided 12 Dec, `update_url_with_language`): not started; (2) headings left in
+  English: still happening, 107 in 362 files 16–29 Dec (handoff 1 Dec): not started; (3) words of another script:
+  **built, agent b0102e6, local, waits for push go** (`script_check.py`; chunk retried, after 3 attempts kept in
+  English; titles/descriptions/FAQs too; 453 tests; flags the same 165 blog.aspose.cloud files as our audit; live
+  test 34 Georgian paragraphs clean).
   Code blocks, shortcodes, heading ids and link lists: clean in everything written since 27 Nov.
 
 **State 22 Dec, evening:**
