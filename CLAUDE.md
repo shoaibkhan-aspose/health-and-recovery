@@ -25,19 +25,23 @@ State 11 Dec: five blogs on Ceph (groupdocs.cloud repointed 10–11 Dec), blog.g
 ## Pending and next (consolidated Tue 2026-12-22 from every session since 11 Dec; read this first)
 
 **State 30 Dec:**
-- **blog.aspose.cloud batch 9 LOCAL** (branch `hr-fixes-2026-12-30`, worktree in the session scratchpad; commits in the
-  blog clone's .git): 5 commits a6a6f68224..0671bf50c3 (Greek words in Georgian, 7 split code samples, 5 link titles
-  answered with invented code, replace-text fa contents, 58 heading ids); full build clean; **waits for push go**
-  (merge `--ff-only` after `git pull`). Table in its log "Fix batch 9".
+- **blog.aspose.cloud batch 9 PUSHED 31 Dec** (907bc0bad8..0671bf50c3, 5 commits: Greek words in Georgian, 7 split
+  code samples, 5 link titles answered with invented code, replace-text fa contents, 58 heading ids); full build
+  clean; waits for a working Ceph deploy with batch 8. Table in its log "Fix batch 9".
 - **Deploys of blog.aspose.cloud still fail** (Ceph 403, every run 23–29 Dec); batch 8 pushed, not live. **While
   deploys fail, Redirects.json applies on commit (Shoaib Khan): no Redirects.json change unless every target is 200
   live now, no URL change that needs a redirect.**
 - **New checks 30 Dec** (`post_link_text_replaced`, `post_heading_id_broken`, `translation_mixed_script` on the body;
   dry-run counts in the blog log): real dips at the next scans of conholdate.com (110 heading ids, 41 mixed script)
   and groupdocs.cloud (109, 38, 2 link texts). Tools: `scripts/ops/snippet_restore.py`, `heading_id_fix.py`.
-- **Decision needed:** 165 blog.aspose.cloud translations (mostly ka, then th, he) hold words of another script in the
-  text (Chinese inside Georgian words, Russian sentences): retranslate (ISSUE rows; the same model made them) or a
-  scripted sentence fix.
+- **Decided 31 Dec (Shoaib Khan): sentence fix for Georgian, later.** 165 blog.aspose.cloud translations (mostly ka,
+  then th, he) hold words of another script in the text; 12 of them written after 27 Nov (all ka), so the agent
+  still makes it.
+- **Translation agent, open fixes (31 Dec, none started; agent repo needs its own commit email set first):**
+  (1) url always ends with `/` (decided 12 Dec, `update_url_with_language`); (2) headings left in English: still
+  happening, 107 in 362 files 16–29 Dec (handoff 1 Dec); (3) new: no guard for words of another script, 12 Georgian
+  files since 28 Nov: check each chunk with the target language's script, retry, else leave the language unwritten.
+  Code blocks, shortcodes, heading ids and link lists: clean in everything written since 27 Nov.
 
 **State 22 Dec, evening:**
 - **blog.aspose.cloud batch 8 PUSHED 23 Dec** (1dfdadc611..c7626131e1, 7 commits; 7th = 79 split code blocks):
@@ -70,7 +74,6 @@ later; the post is live on the private blog.
 | # | What | Since | Where noted |
 |---|---|---|---|
 | 1 | ~~Push go for batch 8~~ pushed 23 Dec; deploy run 51297861438 **failed: Ceph 403 Forbidden** (also aspose.cloud QA, conholdate.com QA, aspose.com tags job since 22 Dec); still failing 29 Dec, infra fixing (30 Dec): then deploy again | 22 Dec | blog log "fix batch 8" |
-| 1b | Push go for blog.aspose.cloud batch 9 (5 commits, local) and the mixed-script choice (165 translations) | 30 Dec | blog log "Fix batch 9" |
 | 2 | Duplicate-post alert: posted? (posts deleted locally anyway, his go 22 Dec) | 17 Dec | log "Duplicate URL pairs" |
 | 3 | FAQ data: option A (theme shows an FAQ section from `faqs:` where the text has none + FAQPage data on all; recommended) or B (data only on the 745 posts that show their FAQs). Google allows FAQ markup only for visible questions | 22 Dec | blog log, batch 8 |
 | 4 | th watermark post: keep the optimizer's 3 extra FAQs (translation then differs from English) or align with English | 22 Dec | blog log, scan 22 Dec |

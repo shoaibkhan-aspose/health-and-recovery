@@ -643,7 +643,13 @@ headings kept in English in 107 files (the translation agent's open bug of 1 Dec
 | `post_heading_id_broken` | 60 / 1→0 | 110 in 73 files | 109 in 106 files | 0 |
 | `translation_mixed_script`, now also the body | 173 / 165 | 41 | 38 | 0 |
 
-**Open, for Shoaib Khan's choice:** 165 translations here with words of another script in the text, mostly
+- **Pushed 31 Dec (Shoaib Khan's go):** master 907bc0bad8..0671bf50c3 (5 commits). Waits for a working Deploy
+  Production - Ceph (still 403 on 30 Dec), then live check + agent-fixes rows, together with batch 8.
+- **Decided 31 Dec (Shoaib Khan): Georgian gets the sentence fix, later** (option B below), not ISSUE rows. Of the 165,
+  153 were written before the agent's 27 Nov fix and 12 after it (all ka, 29 Nov to 25 Dec): the current agent still
+  makes it, so it also needs a guard (see "Translation agent" in CLAUDE.md).
+
+**Was open, decided above:** 165 translations here with words of another script in the text, mostly
 Georgian (Chinese inside words, Russian sentences, Arabic, Devanagari), then Thai and Hebrew: real, too many to patch
 word by word. Options: ISSUE rows to retranslate them (ka first), or a scripted fix that retranslates only the damaged
 sentences.
