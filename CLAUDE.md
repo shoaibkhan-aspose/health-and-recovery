@@ -40,7 +40,8 @@ State 11 Dec: five blogs on Ceph (groupdocs.cloud repointed 10–11 Dec), blog.g
 - **Translation agent fixes (31 Dec; repo-local commit email set 31 Dec):**
   (1) url always ends with `/` (decided 12 Dec, `update_url_with_language`): not started; (2) headings left in
   English: still happening, 107 in 362 files 16–29 Dec (handoff 1 Dec): not started; (3) words of another script:
-  **built, agent b0102e6, local, waits for push go** (`script_check.py`; chunk retried, after 3 attempts kept in
+  **built, agent b0102e6, pushed to GitHub 31 Dec** (GitLab mirror at 73c7a6c, 24 Nov: 8 commits behind, not
+  diverged; the agent runs from GitHub; push `gitlab main` from the office network when asked) (`script_check.py`; chunk retried, after 3 attempts kept in
   English; titles/descriptions/FAQs too; 453 tests; flags the same 165 blog.aspose.cloud files as our audit; live
   test 34 Georgian paragraphs clean).
   Code blocks, shortcodes, heading ids and link lists: clean in everything written since 27 Nov.
