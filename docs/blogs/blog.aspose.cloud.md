@@ -605,3 +605,45 @@ can see (else a manual action is possible). Options given to Shoaib Khan: (A) th
   good blog.aspose.cloud production: 22 Dec 09:53 UTC. Cause on the Ceph side (keys or bucket permissions); infra to
   check. Batch 8 stays pushed; deploy again once Ceph accepts the keys.
 
+
+## Fix batch 9, 30 Dec 2026 (local, branch hr-fixes-2026-12-30, waits for push)
+
+**Deploys still failing:** every Deploy Production/Staging - Ceph since 23 Dec (last 29 Dec 10:30 UTC, run
+52501442332) stops on the same Ceph `403 Forbidden` (ListObjectsV2); infra is on it (Shoaib Khan, 30 Dec). Batch 8 is
+pushed, not live. **Rule while deploys fail (Shoaib Khan, 30 Dec):** Redirects.json applies on commit, before any
+deploy, so no Redirects.json change unless every target answers 200 live now; no URL changes that need a redirect.
+Checked: Redirects.json unchanged since the last good deploy (732316d976, 22 Dec).
+
+**Checked first:** translation commits since 16 Dec (`translation_commit_check.py --since 2026-12-16`): 362 files, 107
+headings kept in English in 107 files (the translation agent's open bug of 1 Dec; some are product names) and 4
+"Related" lines in English: left to the translation agent. English body check on queued posts: 1 finding, false
+(`''` is the API's real value). The 19 replace-text descriptions: already right since the 18 Dec retranslation.
+
+| Commit | Fix | Files |
+|---|---|---|
+| a6a6f68224 | Greek words in Georgian (ώστε, μπορείτε, πρόγραμμα, πλήρης, είτε, μπορούთ) → Georgian; ka csv-to-txt conclusion (English + Greek) fully Georgian | 16 |
+| f865e9b8e6 | Code samples split by the model in csv-to-html Java (ar, fa, ka, pt, vi) and modify-pptx (it, ru): English sample back with the translated comments (`scripts/ops/snippet_restore.py`) | 7 |
+| bebb5b5c5e | Link titles answered by the model with invented code (unoconv, python-pptx, OpenXml): pptx-to-odp he/hu/ko, ppt-to-html ko, mpp-to-pdf tr; 147 lines removed | 5 |
+| 2d4b40a77b | replace-text fa: English contents list written `[x] (#id)` (plain text) and heading translated; `{(#id)}` heading id (fa, th) | 2 |
+| 0671bf50c3 | 58 heading ids written `{# id}`, `{##id}`, `{(#id)}` or translated → English id (`scripts/ops/heading_id_fix.py`); pdf-to-jpg-nodejs and xls-to-sql English + 21 each | 58 |
+
+- Full Hugo 0.101 build clean (twice); rebuilt pages: code blocks as in English (csv-to-html 12, modify-pptx 12),
+  no Greek, no invented code, one id per heading. None of the posts queued (queue report 30 Dec: 55 queued in 3 posts).
+- `code_fence_misplaced`: the 10 translations left on 23 Dec are fixed (7 restored, 3 were the link damage); 37 English
+  posts of 2014–2016 remain (by hand).
+- **Gists in translations (Shoaib Khan asked 30 Dec):** older translations show gist code inline with translated
+  comments (an earlier translation method); the agent since a22f921 (27 Nov) keeps code and gist shortcodes as in
+  English. The 3 pptx-to-odp translations keep their inline code.
+
+**New checks (repo audit, tested, dry run 30 Dec):**
+
+| Check | blog.aspose.cloud master / after batch 9 | conholdate.com | groupdocs.cloud | conholdate.cloud |
+|---|---|---|---|---|
+| `post_link_text_replaced` (broken) | 5 / 0 | 0 | 2 (ko, ja parser posts) | 0 |
+| `post_heading_id_broken` | 60 / 1→0 | 110 in 73 files | 109 in 106 files | 0 |
+| `translation_mixed_script`, now also the body | 173 / 165 | 41 | 38 | 0 |
+
+**Open, for Shoaib Khan's choice:** 165 translations here with words of another script in the text, mostly
+Georgian (Chinese inside words, Russian sentences, Arabic, Devanagari), then Thai and Hebrew: real, too many to patch
+word by word. Options: ISSUE rows to retranslate them (ka first), or a scripted fix that retranslates only the damaged
+sentences.

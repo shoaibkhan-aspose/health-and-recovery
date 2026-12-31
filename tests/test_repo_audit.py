@@ -629,6 +629,23 @@ def test_front_matter_round_checks():
     assert foreign_script("Convertir un PDF en Word avec C# .NET", "fr") is None
 
 
+def test_translation_body_damage_checks():
+    # blog.aspose.cloud, 30 Dec 2026: Greek words in Georgian text, link titles answered with code, {(#id)} headings
+    from core.audit.repo import body_foreign_script, heading_id_broken, link_text_replaced
+
+    body = "Intro.\n\n```python\nprint('ώστε')\n```\n\nგამოიყენეთ SDK, ώστε ონლაინ `μ`.\n"
+    assert body_foreign_script(body, "ka") == (7, "Greek 'ώστε'")
+    assert body_foreign_script("გამოიყენეთ [ბმული](https://x.gr/ώστε/) `κώδικας`\n", "ka") is None
+    assert body_foreign_script("Utilisez le SDK.\n", "fr") is None
+    toc = ("* [API](#api)\n* [To convert PPTX use unoconv:\n\n```bash\nunoconv -f odp a.pptx\n```\n"
+           "](#convert)\n* [cURL](#curl)\n")
+    assert link_text_replaced(toc) == [(2, 6)]
+    fine = "* [Long title\n  on two lines](https://x.test/a/)\n- [ ] task\n\n## Next\n* [Doc][3]\n"
+    assert link_text_replaced(fine) == []
+    heads = "## Convert in C# .NET{(#convert-csharp)}\n## Fine {#fine}\n## Also fine\n```\n## {(#in-code)}\n```\n"
+    assert heading_id_broken(heads) == [(1, "## Convert in C# .NET{(#convert-csharp)}")]
+
+
 def test_cover_file_missing(tmp_path):
     repo = make_repo(tmp_path)
     post = repo / "content/Blog/pdf/2025-01-01-c"

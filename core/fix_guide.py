@@ -735,9 +735,20 @@ _ROWS = [
      "An edit of the first line changes nothing, so a fix seems done but the page keeps the old text.",
      "Keep the right line and delete the other.",
      "Each key once in the file; next repo check has no item."),
-    ("translation_mixed_script", "Links and translations", "Words of another script in a title",
-     "A translated title, search title or description holds a word in a script its language does not use, e.g. Chinese "
-     "in a Thai title. Latin product names are fine.",
+    ("post_link_text_replaced", "Repo files", "Link text replaced by code or an answer",
+     "In a contents or Related list, a link's text runs over many lines and holds code or headings: the translation "
+     "model took the title for a question and answered it, often with invented code and a fence that is never closed.",
+     "The list shows unrelated code, and every code block after it renders as text and text as code.",
+     "Write the link as one line: the heading's text for #id links, the linked post's title for others.",
+     "The live list shows one-line links and the code blocks match the English post; next repo check has no item."),
+    ("post_heading_id_broken", "Repo files", "Heading id miswritten",
+     "A heading ends with {(#id)}, { #id} or similar instead of {#id}.",
+     "The braces show as text in the heading, and the contents link to it jumps nowhere.",
+     "Write {#id} after the heading text, the same id as in the English post.",
+     "The heading shows no braces and its contents link jumps to it; next repo check has no item."),
+    ("translation_mixed_script", "Links and translations", "Words of another script in a translation",
+     "A translated title, search title, description or text holds a word in a script its language does not use, e.g. "
+     "Chinese in a Thai title or Greek in a Georgian sentence. Latin product names and code are fine.",
      "Readers see a word they cannot read in the search result, and the page looks machine-made.",
      "Translate the word into the page's language.",
      "The value holds only the language's own script and Latin names; next repo check has no item."),

@@ -231,9 +231,13 @@ CHECKS = {
                         1, "S"),
     "post_front_matter_key_twice": ("onpage", "improvable", "Front-matter keys written twice in a post",
                                     "Every front-matter key appears once (the last one silently wins)", 1, "S"),
-    "translation_mixed_script": ("intl", "incorrect", "Translated titles or descriptions with words in another script",
-                                 "title, seoTitle and description use the page language's own script (and Latin for "
-                                 "product names)", 1, "S"),
+    "translation_mixed_script": ("intl", "incorrect", "Translated posts with words in another script",
+                                 "title, seoTitle, description and the text use the page language's own script (and "
+                                 "Latin for product names)", 1, "S"),
+    "post_link_text_replaced": ("onpage", "broken", "List links whose text was replaced by code or an answer",
+                                "Each contents or Related link is one line: [text](#id) or [title](url)", 1, "S"),
+    "post_heading_id_broken": ("onpage", "incorrect", "Headings with a miswritten {#id}",
+                               "A heading id is written {#id}; contents links point to it", 1, "S"),
     "slash_redirect_temporary": ("crawl", "improvable", "URLs without the trailing slash don't forward with a 301",
                                  "A URL without its trailing slash answers a permanent redirect (301/308)", 3, "S"),
 }
@@ -438,6 +442,62 @@ def fence_problems(body: str) -> list[tuple[int, str]]:
 
 def fence_count(body: str) -> int:
     return sum(1 for ln in body.split("\n") if re.match(r"^\s*```", ln))
+
+
+_LIST_LINK_OPEN = re.compile(r"^\s*[*-]\s+\[")
+_LINK_CLOSE = re.compile(r"\]\((#|https?://|/)[^)\s]*\)")
+
+
+def link_text_replaced(body: str) -> list[tuple[int, int]]:
+    """(first line, lines spanned) of list links whose text holds a code fence or a heading: the model took the link
+    title for a question and answered it (30 Dec 2026: invented unoconv / OpenXml code in contents and
+    "Related" lists, with a fence that shifts every code block after it)."""
+    lines, out, inside = body.split("\n"), [], False
+    for i, ln in enumerate(lines):
+        if re.match(r"^\s*```", ln):
+            inside = not inside
+            continue
+        if inside or not _LIST_LINK_OPEN.match(ln) or "]" in ln[ln.index("[") + 1:]:  # "- [ ] task" is no link
+            continue
+        for k in range(i + 1, min(i + 80, len(lines))):
+            if _LINK_CLOSE.search(lines[k]) or _LIST_LINK_OPEN.match(lines[k]):
+                break
+        else:
+            continue
+        if _LINK_CLOSE.search(lines[k]) and any(re.match(r"^\s*(```|#{1,6} )", x) for x in lines[i + 1:k]):
+            out.append((i + 1, k - i + 1))
+    return out
+
+
+def heading_id_broken(body: str) -> list[tuple[int, str]]:
+    """(line, heading) for headings whose {#id} is miswritten ({(#id)}, { #id}, {#id )…): Hugo then shows it as text and
+    the contents link to it has no target."""
+    out, inside = [], False
+    for n, ln in enumerate(body.split("\n"), 1):
+        if re.match(r"^\s*```", ln):
+            inside = not inside
+            continue
+        if (not inside and re.match(r"^#{1,6} ", ln) and re.search(r"\{[^{}]*#[^{}]*\}\s*$", ln)
+                and not re.search(r"\{#[^\s{}()#]+\}\s*$", ln)):
+            out.append((n, ln.strip()[:90]))
+    return out
+
+
+_PROSE_STRIP = (re.compile(r"^\s*(```|~~~).*?^\s*\1\s*$", re.S | re.M), re.compile(r"`[^`\n]*`"),
+                re.compile(r"\{\{[<%].*?[%>]\}\}", re.S), re.compile(r"<!--.*?-->", re.S),
+                re.compile(r"\]\([^)]*\)"), re.compile(r"https?://\S+"), re.compile(r"^\s*\[[^\]]+\]:.*$", re.M))
+
+
+def body_foreign_script(body: str, lang: str) -> tuple[int, str] | None:
+    """(line, why) of the first word in the body text (code, links and shortcodes left out) written in a script the
+    page language does not use, e.g. Greek words in a Georgian post (30 Dec 2026: 16 posts on one blog)."""
+    text = body
+    for rx in _PROSE_STRIP:
+        text = rx.sub(lambda m: "\n" * m.group(0).count("\n"), text)
+    for n, ln in enumerate(text.split("\n"), 1):
+        if why := foreign_script(ln, lang):
+            return n, why
+    return None
 
 
 _SPLIT_LINK = re.compile(r"\]\([^)\s]+\)[^\[\]()]*?\S/\)\s*$")
@@ -938,6 +998,20 @@ class RepoAudit:
                 issues.append({"check": "code_fence_misplaced", "file": rel, "line": fm_lines + n, "link": None,
                                "page": page, "fix": "remove the stray ``` / put the text on its own line",
                                "note": why, "commit": commit(rel)})
+            for n, span in link_text_replaced(body):
+                issues.append({"check": "post_link_text_replaced", "file": rel, "line": fm_lines + n, "link": None,
+                               "page": page, "note": f"link text runs {span} lines and holds code or a heading",
+                               "fix": "write the link as one line: [the heading's text](#id) or "
+                                      "[the post's title](url)",
+                               "commit": commit(rel)})
+            for n, heading in heading_id_broken(body):
+                issues.append({"check": "post_heading_id_broken", "file": rel, "line": fm_lines + n, "link": None,
+                               "page": page, "note": heading, "fix": "write the id as {#id} after the heading text",
+                               "commit": commit(rel)})
+            if lang and (hit := body_foreign_script(body, lang)):
+                issues.append({"check": "translation_mixed_script", "file": rel, "line": fm_lines + hit[0],
+                               "link": None, "page": page, "fix": "translate the word into the page's language",
+                               "note": f"body: {hit[1]}", "commit": commit(rel)})
             for n, line in enumerate(text.split("\n"), 1):
                 if line.startswith(("<<<<<<< ", ">>>>>>> ")):
                     issues.append({"check": "post_merge_conflict", "file": rel, "line": n, "link": None, "page": page,
